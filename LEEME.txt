@@ -1,0 +1,35 @@
+PASAPALABRA EN VHDL - PROYECTO COMPLETO (SED, Nexys4 DDR / Nexys A7)
+
+src/parte1/   VGA, rosco y display de 7 segmentos (P1)
+src/parte2/   nucleo_juego: FSM, cronometro, ROM de preguntas... (P2)
+src/parte3/   teclado PS/2, UART (plan B), boton, buffer de respuesta, clock enables (P3)
+placa/        top_pasapalabra.vhd + .xdc  (EL JUEGO COMPLETO)
+              top_prueba_vga.vhd + .xdc   (prueba antigua, solo la parte 1)
+tb/           testbenches de las tres partes; tb/parte3/tb_sistema juega una partida
+              y tb/parte3/tb_sistema_2j una partida 1 contra 1
+capturas/     imagenes de pantalla simuladas (parte 1; modo2_*.png = 1 contra 1)
+herramientas/ script que genero la fuente de letras
+
+Simular todo (GHDL):     sh ejecutar_tests.sh
+Crear proyecto Vivado:   en la Tcl Console ->  cd <esta carpeta> ; source crear_proyecto_vivado.tcl
+Plan B (UART):           PuTTY, Serial, COM de la placa, 115200 8N1, sin control de flujo
+
+Cambiar las preguntas:   edita preguntas.csv (1 jugador y jugador 1) y/o
+                         preguntas_j2.csv (jugador 2 del 1 contra 1), formato
+                         letra;enunciado;solucion, y ejecuta
+                         herramientas/generar_preguntas.bat (o python herramientas/generar_preguntas.py)
+Guia del laboratorio:    guia_laboratorio.pdf
+
+Modos de juego (switches, se eligen en la pantalla de inicio antes de BTNC):
+  SW0 abajo              -> 1 jugador (como siempre)
+  SW0 arriba             -> 1 contra 1: cada jugador con su rosco y sus 150 s.
+                            Acierto: sigue. Fallo o pasapalabra: turno del otro
+                            (pantalla "TURNO DEL JUGADOR n", pulsar BTNC o Intro).
+                            Gana quien tenga mas aciertos; si empatan, menos fallos.
+                            El digito 4 del display muestra el jugador del turno.
+  SW0 y SW1 arriba       -> 1 contra 1 con rebote: si un jugador falla, el otro
+                            tiene 10 s para contestar esa pregunta. Si acierta,
+                            se ilumina esa letra en SU rosco, suma 1 y sigue
+                            jugando el desde la letra siguiente. Si falla, no
+                            pasa nada y juega su turno normal. Solo hay rebote
+                            si esa letra del otro esta pendiente o pasada.
